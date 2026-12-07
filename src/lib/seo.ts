@@ -9,6 +9,8 @@ interface SEOProps {
   type?: "website" | "article";
   publishedTime?: string;
   tags?: string[];
+  /** Keep the page live for visitors but out of search indexes (thin/templated pages). */
+  noindex?: boolean;
 }
 
 export function generateSEOMetadata({
@@ -19,6 +21,7 @@ export function generateSEOMetadata({
   type = "website",
   publishedTime,
   tags,
+  noindex = false,
 }: SEOProps): Metadata {
   const url = `${siteConfig.url}${path}`;
   const ogImage = image || siteConfig.ogImage;
@@ -27,6 +30,7 @@ export function generateSEOMetadata({
     title,
     description,
     keywords: tags,
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: url,
     },

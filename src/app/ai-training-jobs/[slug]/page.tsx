@@ -52,13 +52,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = await getJobBySlug(slug);
   if (!job) return {};
   const path = `/ai-training-jobs/${job.slug}`;
-  const isOpen = job.status === "open";
   return {
     title: `${job.title} — ${marketplaces[job.marketplace].name}`,
     description: job.description,
     alternates: { canonical: `${siteConfig.url}${path}` },
-    // Never index closed/expired listings as active vacancies.
-    robots: isOpen ? undefined : { index: false, follow: true },
+    // Job detail pages are short referral listings (thin/affiliate content for
+    // AdSense), so none are indexed. The /ai-training-jobs hub stays indexed.
+    robots: { index: false, follow: true },
     openGraph: {
       title: job.title,
       description: job.description,

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { siteConfig, careerPaths } from "@/lib/constants";
+import { siteConfig } from "@/lib/constants";
 import { technologies, aiTools, roadmaps, projects, blog } from "#site/content";
-import { getOpenJobs } from "@/lib/jobs-loader";
-import { interactiveRoadmaps } from "@/data/roadmaps";
 
+// Only substantive, indexable pages belong here. Job detail pages, career detail
+// pages and interactive-only roadmaps are noindexed (thin) and deliberately left out.
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -37,11 +37,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Blog posts (Velite-driven — stays in sync with content)
   const blogPages = blog.map((p) => entry(`/blog/${p.slug}`, 0.7, "weekly"));
 
-  // Individual job detail pages — only OPEN listings (never index closed/expired as active).
-  const jobPages = (await getOpenJobs()).map((j) =>
-    entry(`/ai-training-jobs/${j.slug}`, 0.6, "daily")
-  );
-
   // Informational / legal pages (required for trust + AdSense)
   const infoPages = [
     entry("/about", 0.5, "monthly"),
@@ -66,13 +61,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(`/technologies/${t.category}/${t.slug}`, 0.6)
   );
   const aiToolPages = aiTools.map((t) => entry(`/ai-tools/${t.slug}`, 0.6));
-  const roadmapSlugs = new Set<string>([
-    ...roadmaps.map((r) => r.slug),
-    ...interactiveRoadmaps.map((r) => r.slug),
-  ]);
-  const roadmapPages = [...roadmapSlugs].map((slug) => entry(`/roadmaps/${slug}`, 0.6));
+  // Only roadmaps with a long-form MDX write-up (interactive-only ones are noindexed).
+  const roadmapPages = roadmaps.map((r) => entry(`/roadmaps/${r.slug}`, 0.6));
   const projectPages = projects.map((p) => entry(`/projects/${p.slug}`, 0.6));
-  const careerPages = careerPaths.map((c) => entry(`/careers/${c.slug}`, 0.6));
 
   return [
     ...hubs,
@@ -83,8 +74,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...aiToolPages,
     ...roadmapPages,
     ...projectPages,
-    ...careerPages,
-    ...jobPages,
     ...blogPages,
   ];
 }

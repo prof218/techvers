@@ -55,6 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/roadmaps/${meta.slug}`,
     tags: [meta.category, meta.level, "developer roadmap"],
     type: "article",
+    // Interactive-only roadmaps are a short topic list (thin for search/AdSense);
+    // only roadmaps with a long-form MDX write-up are indexed.
+    noindex: !meta.mdx,
   });
 }
 

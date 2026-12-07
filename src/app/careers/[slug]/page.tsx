@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `Complete guide to becoming a ${career.title}. Explore average salary ranges, growth rate, required skills, recommended certifications, and a structured roadmap.`,
     path: `/careers/${career.slug}`,
     tags: [career.title, "tech career", "salary guide", "roadmap"],
+    // Templated career pages are thin; keep them out of the index until expanded.
+    noindex: true,
   });
 }
 
